@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'ru.samsung.gamestudio'
+    compileSdk 35
+    buildToolsVersion '34.0.0'
+
+    defaultConfig {
+        applicationId 'ru.samsung.gamestudio'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+configurations { natives }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:${gdxVersion}"
+    natives "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-x86_64"
+}
+
+tasks.register('copyAndroidNatives', Copy) {
+    from configurations.natives
+    into layout.buildDirectory.dir('jniLibs')
+    eachFile { details ->
+        details.path = details.path.replaceFirst('META-INF/[^/]+/', '')
+    }
+    include '**/*.so'
+}
+
+tasks.named('preBuild').configure { dependsOn 'copyAndroidNatives' }
+android.sourceSets.main.jniLibs.srcDirs += [layout.buildDirectory.dir('jniLibs')]
+android.sourceSets.main.assets.srcDirs += [rootProject.file('assets')]

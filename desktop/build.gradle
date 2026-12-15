@@ -1,0 +1,13 @@
+plugins { id 'application' }
+
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:${gdxVersion}"
+    runtimeOnly "com.badlogicgames.gdx:gdx-platform:${gdxVersion}:natives-desktop"
+}
+
+application { mainClass = 'ru.samsung.gamestudio.DesktopLauncher' }
+
+sourceSets.main.resources.srcDirs += [rootProject.file('assets')]
